@@ -43,6 +43,13 @@ summary: 一句话摘要（列表页显示）
 
 5. 发布到线上：`npm.cmd run deploy`（博客源码推到 main 分支，构建产物由 deploy 推到 gh-pages 分支）
 
+## 中英双语
+
+- 站点按浏览器语言自动选择中文或英文（`navigator.languages` 中第一个中文/英文偏好），顶栏的「EN / 中」按钮可手动切换，选择会记在浏览器里
+- 也可以用 `?lang=en` 或 `?lang=zh` 链接直接指定语言
+- 界面文案在 [src/i18n.jsx](src/i18n.jsx)
+- 文章英文版：在同目录放 `同名.en.md`（如 `2026-09-28-welcome.en.md`），与中文版共用同一个链接；没有英文版的文章在英文模式下显示中文原文
+
 ## 开启评论（Giscus，一次性配置）
 
 评论功能基于 GitHub Discussions，访客需要用 GitHub 账号登录后评论（无需在博客注册，也没有数据库）。

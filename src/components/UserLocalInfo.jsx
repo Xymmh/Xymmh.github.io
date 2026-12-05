@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLang } from '../i18n.jsx';
 
 /* ---------- 清新风格天气 SVG 图标（按 WMO weather code 映射） ---------- */
 
@@ -160,24 +161,23 @@ function WeatherIcon({ code }) {
   return <CloudIcon />;
 }
 
-function weatherText(code) {
-  if (code === 0) return '晴';
-  if (code === 1) return '主晴';
-  if (code === 2) return '多云';
-  if (code === 3) return '阴';
-  if (code >= 45 && code <= 48) return '雾';
-  if (code >= 51 && code <= 57) return '毛毛雨';
-  if (code >= 61 && code <= 67) return '雨';
-  if (code >= 71 && code <= 77) return '雪';
-  if (code >= 80 && code <= 82) return '阵雨';
-  if (code >= 85 && code <= 86) return '阵雪';
-  if (code >= 95) return '雷暴';
-  return '未知';
+// 返回 WMO 天气代码对应的文案 key，文案本身在 i18n 字典里
+function weatherKey(code) {
+  if (code >= 0 && code <= 3) return code;
+  if (code >= 45 && code <= 48) return 'fog';
+  if (code >= 51 && code <= 57) return 'drizzle';
+  if (code >= 61 && code <= 67) return 'rain';
+  if (code >= 71 && code <= 77) return 'snow';
+  if (code >= 80 && code <= 82) return 'showers';
+  if (code >= 85 && code <= 86) return 'snowShowers';
+  if (code >= 95) return 'thunder';
+  return 'unknown';
 }
 
 /* ---------- 组件主体 ---------- */
 
 export default function UserLocalInfo() {
+  const { lang, t, dict } = useLang();
   const [info, setInfo] = useState(null);
   const [error, setError] = useState(null);
   const [now, setNow] = useState(new Date());
@@ -202,7 +202,7 @@ export default function UserLocalInfo() {
         const c = wData.current;
         if (!cancelled) {
           setInfo({
-            city: ipData.city || '未知',
+            city: ipData.city || '',
             country: ipData.country || '',
             flag: ipData.flag?.emoji || '',
             tz,
@@ -227,7 +227,7 @@ export default function UserLocalInfo() {
   }, []);
 
   const timeStr = info
-    ? now.toLocaleTimeString('zh-CN', {
+    ? now.toLocaleTimeString(lang === 'en' ? 'en-GB' : 'zh-CN', {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -239,20 +239,20 @@ export default function UserLocalInfo() {
   return (
     <div className="user-info-card">
       {error ? (
-        <div className="user-info-placeholder">无法获取位置信息</div>
+        <div className="user-info-placeholder">{t('local.failed')}</div>
       ) : !info ? (
-        <div className="user-info-placeholder">获取中…</div>
+        <div className="user-info-placeholder">{t('local.loading')}</div>
       ) : (
         <div className="user-info-grid">
           <div className="user-info-weather">
             <WeatherIcon code={info.code} />
             <div className="user-info-weather-text">
               <div className="user-info-temp">{info.temp}°C</div>
-              <div className="user-info-cond">{weatherText(info.code)}</div>
+              <div className="user-info-cond">{dict.weather[weatherKey(info.code)]}</div>
             </div>
           </div>
           <div className="user-info-side">
-            <div className="user-info-location">{info.city}</div>
+            <div className="user-info-location">{info.city || t('local.unknown')}</div>
             <div className="user-info-time">{timeStr}</div>
           </div>
         </div>

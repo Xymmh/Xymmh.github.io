@@ -1,12 +1,15 @@
 import { Empty } from '@arco-design/web-react';
 import { Link } from 'react-router-dom';
-import { posts, groupByYear } from '../lib/posts.js';
+import { getPosts, groupByYear } from '../lib/posts.js';
+import { useLang } from '../i18n.jsx';
 
 export default function Archive() {
-  const groups = groupByYear(posts);
+  const { lang, t } = useLang();
+  const posts = getPosts(lang);
+  const groups = groupByYear(posts, t('local.unknown'));
 
   if (posts.length === 0) {
-    return <Empty description="还没有文章" />;
+    return <Empty description={t('archive.empty')} />;
   }
 
   return (

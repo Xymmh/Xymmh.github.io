@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 // 文章目录：从渲染后的 Markdown 提取 h2/h3，固定在右侧，
 // 滚动时用 IntersectionObserver 高亮当前阅读章节，点击平滑跳转。
-export default function TOC() {
+export default function TOC({ title = '目录' }) {
   const [headings, setHeadings] = useState([]);
   const [activeId, setActiveId] = useState('');
 
@@ -37,7 +37,7 @@ export default function TOC() {
 
   return (
     <nav className="toc">
-      <div className="toc-title">目录</div>
+      <div className="toc-title">{title}</div>
       <ul>
         {headings.map((h) => (
           <li

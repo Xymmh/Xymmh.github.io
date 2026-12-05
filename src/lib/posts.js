@@ -7,6 +7,10 @@
 // tags: [随笔, 教程]
 // summary: 一句话摘要
 // ---
+//
+// 多语言：中文版为 `YYYY-MM-DD-slug.md`，英文版放同目录，命名为 `YYYY-MM-DD-slug.en.md`。
+// 两者共用同一个 URL（/post/YYYY-MM-DD-slug），按当前语言显示；
+// 没有英文版的文章在英文模式下回退显示中文版。
 
 const files = import.meta.glob('../posts/*.md', {
   query: '?raw',
@@ -15,8 +19,8 @@ const files = import.meta.glob('../posts/*.md', {
 });
 
 function parseFrontmatter(raw) {
-  const content = { raw };
   const meta = {};
+  let body = raw;
   if (raw.startsWith('---')) {
     const end = raw.indexOf('---', 3);
     if (end !== -1) {
@@ -36,14 +40,10 @@ function parseFrontmatter(raw) {
         }
         meta[key] = value;
       }
-      content.body = raw.slice(end + 3).trim();
-    } else {
-      content.body = raw;
+      body = raw.slice(end + 3).trim();
     }
-  } else {
-    content.body = raw;
   }
-  return { meta, body: content.body };
+  return { meta, body };
 }
 
 function formatDate(dateStr) {
@@ -54,35 +54,59 @@ function formatDate(dateStr) {
   ).padStart(2, '0')}`;
 }
 
-export const posts = Object.entries(files)
-  .map(([path, raw]) => {
-    const { meta, body } = parseFrontmatter(raw);
-    const slug = path.split('/').pop().replace(/\.md$/, '');
-    return {
-      slug,
-      title: meta.title || slug,
-      date: meta.date || '',
-      dateFormatted: meta.date ? formatDate(meta.date) : '',
-      tags: Array.isArray(meta.tags) ? meta.tags : meta.tags ? [meta.tags] : [],
-      summary: meta.summary || '',
-      pinned: meta.pinned === 'true',
-      body,
-    };
-  })
-  // 置顶贴优先，其余按日期倒序
-  .sort((a, b) => {
+function toPost(slug, raw, lang) {
+  const { meta, body } = parseFrontmatter(raw);
+  return {
+    slug,
+    lang,
+    title: meta.title || slug,
+    date: meta.date || '',
+    dateFormatted: meta.date ? formatDate(meta.date) : '',
+    tags: Array.isArray(meta.tags) ? meta.tags : meta.tags ? [meta.tags] : [],
+    summary: meta.summary || '',
+    pinned: meta.pinned === 'true',
+    body,
+  };
+}
+
+// slug -> { zh, en }
+const bySlug = new Map();
+for (const [path, raw] of Object.entries(files)) {
+  const name = path.split('/').pop().replace(/\.md$/, '');
+  const m = name.match(/^(.*)\.(en|zh)$/);
+  const slug = m ? m[1] : name;
+  const lang = m ? m[2] : 'zh';
+  if (!bySlug.has(slug)) bySlug.set(slug, {});
+  bySlug.get(slug)[lang] = toPost(slug, raw, lang);
+}
+
+function pick(entry, lang) {
+  return entry[lang] || entry.zh || entry.en;
+}
+
+// 置顶贴优先，其余按日期倒序
+function sortPosts(list) {
+  return list.sort((a, b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return a.date < b.date ? 1 : -1;
   });
-
-export function getPost(slug) {
-  return posts.find((p) => p.slug === slug);
 }
 
-export function groupByYear(list) {
+const cache = {};
+export function getPosts(lang = 'zh') {
+  if (!cache[lang]) cache[lang] = sortPosts([...bySlug.values()].map((e) => pick(e, lang)));
+  return cache[lang];
+}
+
+export function getPost(slug, lang = 'zh') {
+  const entry = bySlug.get(slug);
+  return entry ? pick(entry, lang) : undefined;
+}
+
+export function groupByYear(list, unknown = '未知') {
   const map = new Map();
   for (const p of list) {
-    const year = p.date ? p.date.slice(0, 4) : '未知';
+    const year = p.date ? p.date.slice(0, 4) : unknown;
     if (!map.has(year)) map.set(year, []);
     map.get(year).push(p);
   }

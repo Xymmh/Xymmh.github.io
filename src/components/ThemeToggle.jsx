@@ -3,6 +3,7 @@ import { Button } from '@arco-design/web-react';
 import { IconSunFill, IconMoonFill } from '@arco-design/web-react/icon';
 // 用 ?url 让 Vite 返回 CSS 文件的 URL，便于运行时按主题启用/禁用
 import hlLight from 'highlight.js/styles/github.css?url';
+import { useLang } from '../i18n.jsx';
 import hlDark from 'highlight.js/styles/github-dark.css?url';
 
 const STORAGE_KEY = 'blog-theme';
@@ -16,6 +17,7 @@ function getInitialTheme() {
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(getInitialTheme);
+  const { t } = useLang();
 
   // 把主题写到 <html data-theme="..."> 并持久化
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function ThemeToggle() {
       shape="circle"
       icon={theme === 'dark' ? <IconSunFill /> : <IconMoonFill />}
       onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-      aria-label="切换主题"
+      aria-label={t('theme.toggle')}
     />
   );
 }

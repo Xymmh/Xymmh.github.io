@@ -3,9 +3,11 @@ import { SITE } from '../config.js';
 import ThemeToggle from './ThemeToggle.jsx';
 import ReadingProgress from './ReadingProgress.jsx';
 import BackToTop from './BackToTop.jsx';
+import { LangToggle, useLang } from '../i18n.jsx';
 
 export default function Layout() {
   const location = useLocation();
+  const { t } = useLang();
   // 首页需要更宽的容器以容纳左右分栏布局（profile + 文章列表）
   const isHome = location.pathname === '/';
   const mainClass = isHome ? 'main-container main-container-home' : 'main-container';
@@ -19,12 +21,15 @@ export default function Layout() {
           <div className="site-header-right">
             <nav className="site-nav">
               <NavLink to="/" end>
-                首页
+                {t('nav.home')}
               </NavLink>
-              <NavLink to="/archive">归档</NavLink>
-              <NavLink to="/about">关于</NavLink>
+              <NavLink to="/archive">{t('nav.archive')}</NavLink>
+              <NavLink to="/about">{t('nav.about')}</NavLink>
             </nav>
-            <ThemeToggle />
+            <div className="site-header-actions">
+              <LangToggle />
+              <ThemeToggle />
+            </div>
           </div>
         </div>
         {!isHome && <ReadingProgress />}

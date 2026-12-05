@@ -1,10 +1,13 @@
 import { Empty } from '@arco-design/web-react';
-import { posts } from '../lib/posts.js';
+import { getPosts } from '../lib/posts.js';
+import { useLang } from '../i18n.jsx';
 import PostCard from '../components/PostCard.jsx';
 import UserLocalInfo from '../components/UserLocalInfo.jsx';
 import { SITE } from '../config.js';
 
 export default function Home() {
+  const { lang, t } = useLang();
+  const posts = getPosts(lang);
   return (
     <div className="home-layout">
       {/* 左侧：个人资料卡片（桌面端吸顶；移动端在文章列表下方居中显示） */}
@@ -16,7 +19,7 @@ export default function Home() {
             alt={SITE.author}
           />
           <h2 className="profile-name">{SITE.author}</h2>
-          <p className="profile-bio">{SITE.description}</p>
+          <p className="profile-bio">{t('siteDescription')}</p>
           <div className="profile-socials">
             <a
               className="profile-social"
@@ -47,55 +50,55 @@ export default function Home() {
               href={SITE.zhihu}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="知乎"
+              aria-label={t('social.zhihu')}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
               </svg>
-              知乎
+              {t('social.zhihu')}
             </a>
             <a
               className="profile-social"
               href={SITE.bilibili}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="哔哩哔哩"
+              aria-label={t('social.bilibili')}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="2" y="6" width="20" height="14" rx="3" />
                 <path d="M7 2l3 4M17 2l-3 4" />
                 <path d="M8 13h3M13 13h3" />
               </svg>
-              B站
+              {t('social.bilibili')}
             </a>
             <a
               className="profile-social"
               href={SITE.douyin}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="抖音"
+              aria-label={t('social.douyin')}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M9 18V5l12-2v13" />
                 <circle cx="6" cy="18" r="3" />
                 <circle cx="18" cy="16" r="3" />
               </svg>
-              抖音
+              {t('social.douyin')}
             </a>
             <a
               className="profile-social"
               href={SITE.wikipedia}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="维基百科"
+              aria-label={t('social.wikipedia')}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M3 12h18" />
                 <path d="M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9z" />
               </svg>
-              维基
+              {t('social.wikipedia')}
             </a>
             <a
               className="profile-social"
@@ -135,7 +138,7 @@ export default function Home() {
       {/* 右侧：文章列表 */}
       <div className="home-posts">
         {posts.length === 0 ? (
-          <Empty description="还没有文章，快去 src/posts 目录写一篇吧" />
+          <Empty description={t('home.empty')} />
         ) : (
           posts.map((post) => <PostCard key={post.slug} post={post} />)
         )}

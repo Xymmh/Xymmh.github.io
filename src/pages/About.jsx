@@ -1,27 +1,30 @@
 import { SITE } from '../config.js';
+import { useLang } from '../i18n.jsx';
 
 export default function About() {
+  const { t } = useLang();
   return (
     <div className="markdown-body">
-      <h1>关于我</h1>
+      <h1>{t('about.title')}</h1>
       <p>
-        你好，我是 <strong>{SITE.author}</strong>。
+        {t('about.hello')} <strong>{SITE.author}</strong>
+        {t('about.period')}
       </p>
-      <p>{SITE.description}</p>
+      <p>{t('siteDescription')}</p>
       <ul>
         <li>
-          GitHub：
+          GitHub{t('about.colon')}
           <a href={SITE.github} target="_blank" rel="noreferrer">
             @{SITE.author}
           </a>
         </li>
-        <li>邮箱：wangqialun@gmail.com</li>
+        <li>
+          {t('about.email')}
+          {t('about.colon')}wangqialun@gmail.com
+        </li>
       </ul>
-      <h2>关于本站</h2>
-      <p>
-        本站使用 React + Arco Design 构建，部署在 GitHub Pages 上。文章以
-        Markdown 编写，评论基于 GitHub Discussions（Giscus）。
-      </p>
+      <h2>{t('about.siteTitle')}</h2>
+      <p>{t('about.site')}</p>
     </div>
   );
 }

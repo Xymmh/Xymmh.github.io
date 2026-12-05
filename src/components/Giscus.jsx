@@ -1,6 +1,7 @@
 import { Alert } from '@arco-design/web-react';
 import { useEffect, useRef } from 'react';
 import { GISCUS } from '../config.js';
+import { useLang } from '../i18n.jsx';
 
 // 根据当前站点主题推断 giscus 主题
 function currentGiscusTheme() {
@@ -12,6 +13,8 @@ function currentGiscusTheme() {
 export default function Giscus() {
   const ref = useRef(null);
   const ready = GISCUS.repoId && GISCUS.categoryId;
+  const { lang, t } = useLang();
+  const giscusLang = lang === 'en' ? 'en' : GISCUS.lang;
 
   // 初始加载 giscus，data-theme 用当前主题
   useEffect(() => {
@@ -31,15 +34,17 @@ export default function Giscus() {
       'data-emit-metadata': GISCUS.emitMetadata,
       'data-input-position': GISCUS.inputPosition,
       'data-theme': currentGiscusTheme(),
-      'data-lang': GISCUS.lang,
+      'data-lang': giscusLang,
       'data-loading': GISCUS.loading,
     };
     for (const [k, v] of Object.entries(attrs)) script.setAttribute(k, v);
     ref.current.appendChild(script);
+    const container = ref.current;
     return () => {
       script.remove();
+      container.innerHTML = '';
     };
-  }, [ready]);
+  }, [ready, giscusLang]);
 
   // 监听站点主题切换，动态通知 giscus iframe 切换主题
   useEffect(() => {
@@ -62,13 +67,13 @@ export default function Giscus() {
 
   return (
     <div className="giscus-wrapper">
-      <h3 className="giscus-title">评论</h3>
+      <h3 className="giscus-title">{t('comments.title')}</h3>
       {ready ? (
         <div ref={ref} />
       ) : (
         <Alert
           type="info"
-          content="评论区尚未启用：需要开启 GitHub Discussions 并在 src/config.js 中填入 Giscus 的 repoId / categoryId（步骤见项目 README）。"
+          content={t('comments.disabled')}
         />
       )}
     </div>
