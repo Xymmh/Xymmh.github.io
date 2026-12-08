@@ -31,6 +31,9 @@
   --radius: 18px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --max-width: 720px;
+  /* 顶栏与首页共用的外框：大屏上两者左右边缘对齐 */
+  --frame-width: 1600px;
+  --frame-pad: clamp(20px, 5vw, 96px);
 }
 
 [data-theme='dark'] {
@@ -159,8 +162,9 @@ a:hover {
 
 .site-header-inner {
   width: 100%;
+  max-width: var(--frame-width);
   margin: 0 auto;
-  padding: 14px clamp(20px, 5vw, 160px);
+  padding: 14px var(--frame-pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -644,7 +648,8 @@ a:hover {
 .toc {
   position: fixed;
   top: 100px;
-  right: 48px;
+  /* 大屏上贴着正文右侧，而不是被甩到屏幕最右边 */
+  right: max(48px, calc((100vw - var(--max-width)) / 2 - 300px));
   width: 220px;
   max-height: calc(100vh - 130px);
   overflow-y: auto;
@@ -901,6 +906,57 @@ a:hover {
     margin-left: auto;
     margin-right: auto;
   }
+}
+
+/* =========================================================
+   大屏适配：首页铺满外框，文章卡片多列排布
+   ========================================================= */
+@media (min-width: 1200px) {
+  .main-container-home {
+    max-width: var(--frame-width);
+    padding-left: var(--frame-pad);
+    padding-right: var(--frame-pad);
+  }
+  .home-layout {
+    grid-template-columns: 300px 1fr;
+    gap: 48px;
+  }
+  .home-posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .home-posts .post-card {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* 同一行卡片等高时，标签统一贴底 */
+  .home-posts .post-card-tags {
+    margin-top: auto;
+    padding-top: 4px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --max-width: 780px;
+  }
+  .post-title { font-size: 38px; }
+  .markdown-body { font-size: 17.5px; }
+}
+
+@media (min-width: 1680px) {
+  .home-layout {
+    grid-template-columns: 320px 1fr;
+    gap: 56px;
+  }
+  .profile-avatar {
+    width: 160px;
+    height: 160px;
+  }
+  .post-card { padding: 28px 32px; }
+  .post-card-title { font-size: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
