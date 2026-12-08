@@ -26,11 +26,13 @@
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif;
+  --color-text-body: #2b2f38;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
   --radius: 18px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --max-width: 720px;
+  /* 正文栏宽：16.5px 下每行约 40 个汉字，适合长时间阅读 */
+  --max-width: 680px;
   /* 顶栏与首页共用的外框：大屏上两者左右边缘对齐 */
   --frame-width: 1600px;
   --frame-pad: clamp(20px, 5vw, 96px);
@@ -40,6 +42,7 @@
   --color-text: #e6e8ee;
   --color-text-secondary: #a4abba;
   --color-text-muted: #6c7385;
+  --color-text-body: #d2d5dc;
   --color-bg: #111318;
   --color-bg-soft: #191c23;
   --color-link: #7c9cff;
@@ -72,6 +75,8 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.75;
+  /* 全站统一字距：首页、文章页、归档都继承这一个值 */
+  letter-spacing: 0.02em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -298,7 +303,6 @@ a:hover {
   font-size: 24px;
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.02em;
 }
 
 .user-info-cond {
@@ -378,7 +382,7 @@ a:hover {
   font-size: 13px;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.04em; /* 与文章页 .post-meta 一致 */
 }
 
 /* 置顶徽标 */
@@ -404,7 +408,6 @@ a:hover {
   font-size: 21px;
   font-weight: 700;
   line-height: 1.45;
-  letter-spacing: -0.01em;
   margin: 0 0 8px;
 }
 
@@ -444,57 +447,90 @@ a:hover {
 /* =========================================================
    文章页
    ========================================================= */
+/* 文章页头：居中的书页式标题，下方一条短细线收尾 */
 .post-header {
-  margin-bottom: 40px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+  margin: 12px 0 52px;
+  text-align: center;
+}
+
+.post-header::after {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 1px;
+  margin: 32px auto 0;
+  background: var(--line-strong);
 }
 
 .post-title {
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-  margin: 8px 0 14px;
+  line-height: 1.4;
+  margin: 0 0 14px;
 }
 
 .post-meta {
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 6px 14px;
   flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
 }
 
+/* 元信息之间用细圆点分隔 */
+.post-meta span + span::before {
+  content: '·';
+  margin: 0 10px;
+  opacity: 0.7;
+}
+
 .markdown-body {
-  color: var(--color-text);
-  font-size: 16.5px;
-  line-height: 1.85;
+  color: var(--color-text-body);
+  font-size: 16px;
+  line-height: 1.9;
+  text-align: justify;
 }
 
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3,
 .markdown-body h4 {
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  margin: 36px 0 16px;
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 2.4em 0 1em;
+  text-align: left;
   scroll-margin-top: 84px;
 }
 
-.markdown-body h1 { font-size: 27px; }
+.markdown-body h1 { font-size: 24px; }
+.markdown-body h3 { font-size: 17px; }
+
+/* 二级标题：居中，两侧短线，像书里的章节序号 */
 .markdown-body h2 {
-  font-size: 22px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 17px;
+  letter-spacing: 0.2em;
+  margin: 3.2em 0 1.6em;
+  text-align: center;
 }
-.markdown-body h3 { font-size: 18px; }
+
+.markdown-body h2::before,
+.markdown-body h2::after {
+  content: '';
+  flex: 0 0 28px;
+  height: 1px;
+  background: var(--line-strong);
+}
 
 .markdown-body p {
-  margin: 0 0 18px;
+  margin: 0 0 1.25em;
 }
 
 .markdown-body a {
@@ -526,12 +562,12 @@ a:hover {
 }
 
 .markdown-body blockquote {
-  margin: 20px 0;
-  padding: 10px 18px;
-  border-left: 3px solid var(--line-strong);
-  border-radius: 0 10px 10px 0;
-  background: var(--color-bg-soft);
-  color: var(--color-text-secondary);
+  margin: 1.6em 0;
+  padding: 2px 0 2px 20px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--color-text-muted);
+  font-size: 0.9em;
+  line-height: 1.9;
 }
 
 .markdown-body blockquote p:last-child {
@@ -614,7 +650,6 @@ a:hover {
 .archive-year {
   font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.01em;
   margin: 40px 0 8px;
 }
 
@@ -764,9 +799,13 @@ a:hover {
 }
 
 @media (max-width: 640px) {
-  .post-title { font-size: 27px; }
+  .post-title { font-size: 25px; }
+  .markdown-body { font-size: 15.5px; }
   .site-header-inner { padding: 12px 16px; }
-  .site-nav { gap: 18px; font-size: 14px; }
+  .site-header-right { gap: 10px; }
+  .site-logo { font-size: 22px; white-space: nowrap; }
+  .site-nav { gap: 14px; font-size: 14px; }
+  .site-nav a { white-space: nowrap; }
   .main-container { padding: 32px 16px 64px; }
   .post-card { padding: 20px 22px; }
   .post-card-title { font-size: 19px; }
@@ -823,7 +862,6 @@ a:hover {
 .profile-name {
   font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.01em;
   margin: 0 0 6px;
 }
 
@@ -936,14 +974,6 @@ a:hover {
     margin-top: auto;
     padding-top: 4px;
   }
-}
-
-@media (min-width: 1440px) {
-  :root {
-    --max-width: 780px;
-  }
-  .post-title { font-size: 38px; }
-  .markdown-body { font-size: 17.5px; }
 }
 
 @media (min-width: 1680px) {
