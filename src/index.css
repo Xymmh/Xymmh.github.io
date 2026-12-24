@@ -245,7 +245,16 @@ a:hover {
 /* =========================================================
    布局
    ========================================================= */
+/* 内容不足一屏时页脚固定在屏幕底部，不随中英文内容高度变化而移动 */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 .main-container {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 56px 20px 88px;
@@ -265,6 +274,8 @@ a:hover {
   border-radius: 999px;
   color: var(--color-text-muted);
   letter-spacing: 0.3px;
+  /* 长页面切换语言时页脚位置可能变化，单独成组以平滑滑动 */
+  view-transition-name: site-footer;
 }
 
 /* =========================================================
@@ -1031,8 +1042,9 @@ a:hover {
 }
 
 /* 切换语言时新旧画面交叉淡化（见 i18n.jsx 的 withCrossfade） */
-::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
   animation-duration: 0.2s; /* 动画期间页面不响应点击，不宜过长 */
   animation-timing-function: ease;
 }
