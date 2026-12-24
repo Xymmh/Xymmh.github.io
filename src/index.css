@@ -1008,9 +1008,10 @@ a:hover {
 }
 
 .lang-toggle {
-  min-width: 32px;
+  /* 固定宽度：「EN」与「中」等宽，切换时导航不会被推动 */
+  width: 40px;
   height: 32px;
-  padding: 0 8px;
+  padding: 0;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -1027,4 +1028,11 @@ a:hover {
   color: var(--color-text);
   background: var(--color-bg-soft);
   border-color: var(--line-strong);
+}
+
+/* 切换语言时新旧画面交叉淡化（见 i18n.jsx 的 withCrossfade） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s; /* 动画期间页面不响应点击，不宜过长 */
+  animation-timing-function: ease;
 }

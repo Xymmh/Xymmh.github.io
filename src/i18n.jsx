@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useLayoutEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 // 站点中英文切换
 // 初始语言优先级：URL 参数 ?lang=en|zh > 用户手动选择（localStorage）> 浏览器语言
@@ -133,11 +134,27 @@ export const DICT = {
 
 const LangContext = createContext(null);
 
+// 用 View Transitions 让新旧两种语言的画面交叉淡化；
+// 浏览器不支持或用户偏好减少动态效果时直接切换
+function withCrossfade(update) {
+  if (
+    !document.startViewTransition ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    update();
+    return;
+  }
+  // flushSync 保证回调结束时 DOM 已是新语言，浏览器才能截到正确的画面
+  const transition = document.startViewTransition(() => flushSync(update));
+  // 连续点击会跳过上一次动画，此时 ready 会 reject，属正常情况
+  transition.ready.catch(() => {});
+}
+
 export function LangProvider({ children }) {
   const [lang, setLangState] = useState(detectLang);
 
   const setLang = useCallback((next) => {
-    setLangState(next);
+    withCrossfade(() => setLangState(next));
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -145,7 +162,8 @@ export function LangProvider({ children }) {
     }
   }, []);
 
-  useEffect(() => {
+  // lang 会影响中文字形的选取，需与文案在同一帧更新
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('lang', DICT[lang].htmlLang);
   }, [lang]);
 
