@@ -44,7 +44,7 @@ export default function Post() {
 
   return (
     <>
-      <TOC key={`${slug}-${post.lang}`} title={t('toc.title')} />
+      <TOC key={slug} contentKey={post.lang} title={t('toc.title')} />
       <article>
       <header className="post-header">
         <h1 className="post-title">{post.title}</h1>
