@@ -613,6 +613,7 @@ a:hover {
 }
 
 .markdown-body pre code.hljs {
+  color: var(--color-text-body);
   background: transparent;
   padding: 0;
 }
